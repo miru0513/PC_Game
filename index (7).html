@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC Builder Challenge — TIC Clasa a IX-a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050a0e;
+  --bg2: #080f14;
+  --bg3: #0d1a22;
+  --green: #00ff88;
+  --green2: #00cc66;
+  --green3: #00ff8844;
+  --cyan: #00d4ff;
+  --cyan2: #0099bb;
+  --amber: #ffaa00;
+  --red: #ff3355;
+  --red2: #cc1133;
+  --border: #0f2d1e;
+  --border2: #1a4d30;
+  --text: #b0f0d0;
+  --text2: #607a6a;
+  --text3: #304840;
+  --glow: 0 0 20px rgba(0,255,136,.25);
+  --glow2: 0 0 40px rgba(0,255,136,.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SCANLINES */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.15) 2px, rgba(0,0,0,.15) 4px);
+  pointer-events: none; z-index: 9999;
+  animation: scanmove 8s linear infinite;
+}
+@keyframes scanmove { from { background-position-y: 0 } to { background-position-y: 100px } }
+
+/* GRID BG */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none; z-index: 0;
+}
+
+/* ─── SCREENS ─── */
+.screen { position: relative; z-index: 1; min-height: 100vh; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; }
+.screen.active { display: flex; }
+
+/* ─── SPLASH ─── */
+#screen-splash {
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,255,136,.06) 0%, transparent 70%);
+}
+.splash-logo {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2.8rem, 8vw, 6rem);
+  font-weight: 900;
+  color: var(--green);
+  text-shadow: 0 0 30px var(--green), 0 0 80px rgba(0,255,136,.4);
+  letter-spacing: .04em;
+  line-height: 1;
+  text-align: center;
+  animation: flicker 4s infinite;
+}
+@keyframes flicker {
+  0%,94%,96%,98%,100%{opacity:1} 95%{opacity:.7} 97%{opacity:.85} 99%{opacity:.9}
+}
+.splash-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1rem;
+  color: var(--cyan);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  margin: .8rem 0 3rem;
+  text-align: center;
+}
+.splash-desc {
+  max-width: 580px;
+  text-align: center;
+  font-size: .95rem;
+  color: var(--text2);
+  line-height: 1.7;
+  margin-bottom: 3rem;
+}
+.splash-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  max-width: 700px;
+  margin-bottom: 2rem;
+}
+.mode-card {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 1.5rem 1.2rem;
+  cursor: pointer;
+  transition: all .2s;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.mode-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 60%, rgba(0,255,136,.04));
+}
+.mode-card:hover {
+  border-color: var(--green);
+  box-shadow: var(--glow);
+  transform: translateY(-2px);
+}
+.mode-card:hover .mode-icon { color: var(--green); text-shadow: 0 0 15px var(--green); }
+.mode-icon {
+  font-size: 2.2rem;
+  margin-bottom: .6rem;
+  color: var(--cyan);
+  display: block;
+  transition: all .2s;
+}
+.mode-card h3 {
+  font-family: 'Orbitron', monospace;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .1em;
+  margin-bottom: .4rem;
+}
+.mode-card p { font-size: .78rem; color: var(--text2); line-height: 1.5; }
+.mode-card .diff {
+  display: inline-block;
+  margin-top: .6rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .7rem;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: .08em;
+}
+.diff-easy { background: rgba(0,255,136,.1); color: var(--green); border: 1px solid rgba(0,255,136,.3); }
+.diff-med { background: rgba(255,170,0,.1); color: var(--amber); border: 1px solid rgba(255,170,0,.3); }
+.diff-hard { background: rgba(255,51,85,.1); color: var(--red); border: 1px solid rgba(255,51,85,.3); }
+
+.btn-start {
+  font-family: 'Orbitron', monospace;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--green);
+  border: 2px solid var(--green);
+  padding: .9rem 3rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-start::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--green);
+  transform: translateX(-101%);
+  transition: transform .25s;
+  z-index: 0;
+}
+.btn-start:hover::before { transform: translateX(0); }
+.btn-start:hover { color: var(--bg); box-shadow: 0 0 30px rgba(0,255,136,.5); }
+.btn-start span { position: relative; z-index: 1; }
+
+/* ─── HUD ─── */
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(5,10,14,.95);
+  border-bottom: 1px solid var(--border2);
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: .7rem 2rem;
+  display: none;
+}
+.hud.visible { display: flex; }
+.hud-brand {
+  font-family: 'Orbitron', monospace;
+  font-size: .75rem; font-weight: 700;
+  color: var(--green); letter-spacing: .1em;
+  margin-right: auto;
+}
+.hud-stat {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .78rem; color: var(--text2);
+  display: flex; flex-direction: column; align-items: center;
+}
+.hud-stat .val {
+  font-size: 1.1rem; font-weight: 700; color: var(--green);
+  line-height: 1;
+}
+.hud-stat .val.amber { color: var(--amber); }
+.hud-stat .val.red { color: var(--red); }
+.hud-stat .lbl {
+  font-size: .62rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--text3);
+}
+.hud-lives { display: flex; gap: 4px; }
+.hud-heart { font-size: 1rem; transition: all .2s; }
+.hud-heart.lost { opacity: .15; filter: grayscale(1); }
+.hud-timer-bar {
+  position: fixed; top: 54px; left: 0; right: 0; z-index: 99;
+  height: 3px; background: var(--bg3);
+  display: none;
+}
+.hud-timer-bar.visible { display: block; }
+.hud-timer-fill {
+  height: 100%;
+  background: var(--green);
+  transition: width .1s linear, background .3s;
+  box-shadow: 0 0 8px var(--green);
+}
+
+/* ─── GAME SCREENS ─── */
+#screen-game {
+  padding-top: 80px;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+.game-inner {
+  width: 100%; max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+.level-header {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.level-badge {
+  font-family: 'Orbitron', monospace;
+  font-size: .7rem; font-weight: 700;
+  background: rgba(0,255,136,.1);
+  border: 1px solid var(--green);
+  color: var(--green);
+  padding: .3rem .8rem;
+  border-radius: 3px;
+  letter-spacing: .1em;
+}
+.level-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem; font-weight: 700;
+  color: var(--text);
+  letter-spacing: .05em;
+}
+.level-desc {
+  font-size: .85rem; color: var(--text2);
+  margin-left: auto; max-width: 400px; text-align: right;
+  line-height: 1.5;
+}
+
+/* DRAG & DROP game */
+.dnd-arena {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.dnd-pool {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 1.2rem;
+}
+.dnd-pool h4 {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .72rem; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 1rem;
+  padding-bottom: .5rem; border-bottom: 1px solid var(--border);
+}
+.parts-list { display: flex; flex-direction: column; gap: 8px; }
+.part-item {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: .65rem 1rem;
+  cursor: grab;
+  display: flex; align-items: center; gap: 10px;
+  font-size: .88rem; font-weight: 600; color: var(--text);
+  transition: all .2s;
+  position: relative;
+}
+.part-item:active { cursor: grabbing; }
+.part-item:hover {
+  border-color: var(--green);
+  box-shadow: 0 0 12px rgba(0,255,136,.15);
+  transform: translateX(3px);
+}
+.part-item.dragging { opacity: .3; }
+.part-item.done { opacity: 0; height: 0; padding: 0; border: 0; overflow: hidden; transition: all .3s; }
+.part-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.slots-list { display: flex; flex-direction: column; gap: 8px; }
+.slot-item {
+  border: 1.5px dashed var(--border2);
+  border-radius: 6px;
+  padding: .6rem 1rem;
+  min-height: 50px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: .85rem;
+  transition: all .2s;
+  position: relative;
+}
+.slot-item .slot-hint { color: var(--text3); font-size: .8rem; font-style: italic; }
+.slot-item .slot-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .65rem; letter-spacing: .08em;
+  background: var(--bg3); color: var(--text3);
+  padding: 2px 6px; border-radius: 3px;
+  flex-shrink: 0; min-width: 48px; text-align: center;
+}
+.slot-item.over {
+  border-color: var(--cyan);
+  background: rgba(0,212,255,.05);
+  box-shadow: 0 0 12px rgba(0,212,255,.1);
+}
+.slot-item.correct {
+  border: 1.5px solid var(--green);
+  background: rgba(0,255,136,.05);
+}
+.slot-item.correct .slot-tag { background: rgba(0,255,136,.15); color: var(--green); border: none; }
+.slot-item.placed-name { color: var(--green); font-weight: 700; }
+.slot-item.shake { animation: shake .4s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+/* MCQ game */
+.mcq-card {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 2rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.mcq-q {
+  font-size: 1.1rem; font-weight: 600; color: var(--text);
+  line-height: 1.6; margin-bottom: 1.8rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.mcq-q code {
+  font-family: 'Share Tech Mono', monospace;
+  background: rgba(0,255,136,.1); color: var(--green);
+  padding: 1px 7px; border-radius: 3px; font-size: .9em;
+}
+.mcq-opts { display: flex; flex-direction: column; gap: .7rem; }
+.mcq-opt {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: .85rem 1.2rem;
+  cursor: pointer;
+  font-size: .9rem; color: var(--text);
+  display: flex; align-items: center; gap: 12px;
+  transition: all .2s;
+  font-family: 'Exo 2', sans-serif;
+  text-align: left;
+}
+.mcq-opt:hover:not([disabled]) {
+  border-color: var(--cyan);
+  background: rgba(0,212,255,.05);
+  transform: translateX(4px);
+}
+.mcq-opt .opt-key {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .72rem; color: var(--text3);
+  background: var(--bg3); border: 1px solid var(--border2);
+  padding: 2px 7px; border-radius: 3px;
+  flex-shrink: 0; min-width: 28px; text-align: center;
+}
+.mcq-opt.correct { border-color: var(--green); background: rgba(0,255,136,.07); }
+.mcq-opt.correct .opt-key { background: rgba(0,255,136,.2); color: var(--green); border-color: var(--green); }
+.mcq-opt.wrong { border-color: var(--red); background: rgba(255,51,85,.07); }
+.mcq-opt.wrong .opt-key { background: rgba(255,51,85,.2); color: var(--red); border-color: var(--red); }
+.mcq-progress {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .75rem; color: var(--text3);
+  margin-bottom: 1rem; letter-spacing: .08em;
+}
+.mcq-feedback {
+  margin-top: 1.2rem; padding: 1rem 1.2rem;
+  border-radius: 6px; font-size: .88rem; line-height: 1.6;
+  display: none;
+}
+.mcq-feedback.show { display: block; }
+.mcq-feedback.good { background: rgba(0,255,136,.07); border: 1px solid rgba(0,255,136,.25); color: var(--green2); }
+.mcq-feedback.bad { background: rgba(255,51,85,.07); border: 1px solid rgba(255,51,85,.25); color: #ff8899; }
+.mcq-next {
+  margin-top: 1.2rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .8rem; letter-spacing: .1em;
+  background: transparent; color: var(--cyan);
+  border: 1px solid var(--cyan2);
+  padding: .6rem 1.5rem; border-radius: 4px;
+  cursor: pointer; transition: all .2s;
+  display: none;
+}
+.mcq-next.show { display: inline-block; }
+.mcq-next:hover { background: rgba(0,212,255,.1); box-shadow: 0 0 12px rgba(0,212,255,.2); }
+
+/* MATCH game */
+.match-arena {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 2rem; max-width: 800px; margin: 0 auto;
+}
+.match-col h4 {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .7rem; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 1rem;
+  padding-bottom: .5rem; border-bottom: 1px solid var(--border);
+}
+.match-items { display: flex; flex-direction: column; gap: .5rem; }
+.match-item {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: .65rem 1rem;
+  font-size: .88rem; color: var(--text);
+  cursor: pointer; transition: all .2s;
+  position: relative;
+}
+.match-item:hover { border-color: var(--cyan); transform: scale(1.01); }
+.match-item.selected { border-color: var(--amber); background: rgba(255,170,0,.06); box-shadow: 0 0 10px rgba(255,170,0,.15); color: var(--amber); }
+.match-item.matched { border-color: var(--green); background: rgba(0,255,136,.05); color: var(--green); pointer-events: none; }
+.match-item.wrong-match { animation: shake .4s; border-color: var(--red); }
+.match-item .match-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .68rem; color: var(--text3);
+  margin-right: 8px;
+}
+
+/* SORT game */
+.sort-arena { max-width: 700px; margin: 0 auto; }
+.sort-instruction {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .8rem; color: var(--cyan);
+  margin-bottom: 1.2rem; letter-spacing: .05em;
+  padding: .7rem 1rem;
+  background: rgba(0,212,255,.05);
+  border: 1px solid rgba(0,212,255,.2);
+  border-radius: 6px;
+}
+.sort-items { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1.5rem; }
+.sort-item {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: .7rem 1.2rem;
+  display: flex; align-items: center; gap: 12px;
+  cursor: grab; font-size: .9rem; color: var(--text);
+  transition: all .2s;
+}
+.sort-item:active { cursor: grabbing; }
+.sort-item:hover { border-color: var(--green2); box-shadow: 0 0 10px rgba(0,255,136,.1); }
+.sort-item.dragging { opacity: .3; }
+.sort-item.drop-above { border-top: 2px solid var(--green); }
+.sort-item.drop-below { border-bottom: 2px solid var(--green); }
+.sort-item.correct-pos { border-color: var(--green); background: rgba(0,255,136,.05); }
+.sort-item .drag-handle { color: var(--text3); font-size: 1.1rem; cursor: grab; }
+.sort-item .item-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .72rem; color: var(--text3);
+  background: var(--bg2); border: 1px solid var(--border2);
+  padding: 2px 7px; border-radius: 3px; min-width: 24px; text-align: center;
+  flex-shrink: 0;
+}
+.check-sort {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .8rem; letter-spacing: .1em;
+  background: transparent; color: var(--green);
+  border: 1px solid var(--green);
+  padding: .65rem 1.8rem; border-radius: 4px;
+  cursor: pointer; transition: all .2s;
+}
+.check-sort:hover { background: rgba(0,255,136,.1); box-shadow: var(--glow); }
+
+/* FILL IN BLANKS game */
+.fill-card {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 2rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.fill-sentence {
+  font-size: 1rem; line-height: 2.2; color: var(--text);
+  margin-bottom: 1.5rem;
+}
+.blank-input {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-bottom: 2px solid var(--cyan);
+  color: var(--cyan);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .9rem;
+  padding: 2px 8px;
+  border-radius: 3px 3px 0 0;
+  width: 130px;
+  outline: none;
+  transition: all .2s;
+  text-align: center;
+  letter-spacing: .05em;
+}
+.blank-input:focus { border-bottom-color: var(--green); color: var(--green); }
+.blank-input.correct-fill { border-bottom-color: var(--green); color: var(--green); background: rgba(0,255,136,.05); }
+.blank-input.wrong-fill { border-bottom-color: var(--red); color: var(--red); background: rgba(255,51,85,.05); animation: shake .4s; }
+.fill-bank {
+  display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem;
+}
+.fill-word {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: .35rem .8rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .82rem; color: var(--cyan2);
+  cursor: pointer; transition: all .2s;
+}
+.fill-word:hover { border-color: var(--cyan); color: var(--cyan); }
+.fill-word.used { opacity: .2; pointer-events: none; }
+.check-fill {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .8rem; letter-spacing: .1em;
+  background: transparent; color: var(--green);
+  border: 1px solid var(--green);
+  padding: .65rem 1.8rem; border-radius: 4px;
+  cursor: pointer; transition: all .2s;
+}
+.check-fill:hover { background: rgba(0,255,136,.1); box-shadow: var(--glow); }
+
+/* FEEDBACK */
+.game-feedback {
+  padding: .9rem 1.2rem;
+  border-radius: 6px;
+  font-size: .88rem; line-height: 1.6;
+  margin-bottom: 1rem;
+  display: none;
+}
+.game-feedback.show { display: block; }
+.game-feedback.good { background: rgba(0,255,136,.07); border: 1px solid rgba(0,255,136,.2); color: var(--green2); }
+.game-feedback.bad { background: rgba(255,51,85,.07); border: 1px solid rgba(255,51,85,.2); color: #ff8899; }
+
+/* INFO PANEL */
+.info-panel {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--cyan2);
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  font-size: .86rem; color: var(--text2); line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+.info-panel strong { color: var(--text); }
+.info-panel code {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--green); background: rgba(0,255,136,.08);
+  padding: 1px 5px; border-radius: 2px; font-size: .85em;
+}
+
+/* NEXT LEVEL BTN */
+.next-level-btn {
+  font-family: 'Orbitron', monospace;
+  font-size: .85rem; font-weight: 700; letter-spacing: .1em;
+  background: transparent; color: var(--green);
+  border: 2px solid var(--green);
+  padding: .8rem 2.5rem; border-radius: 4px;
+  cursor: pointer; transition: all .2s;
+  position: relative; overflow: hidden;
+  margin-top: .5rem;
+}
+.next-level-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--green); transform: translateX(-101%);
+  transition: transform .25s; z-index: 0;
+}
+.next-level-btn:hover::before { transform: translateX(0); }
+.next-level-btn:hover { color: var(--bg); box-shadow: 0 0 25px rgba(0,255,136,.4); }
+.next-level-btn span { position: relative; z-index: 1; }
+
+/* LEVEL COMPLETE */
+#screen-level-complete {
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(0,255,136,.08) 0%, transparent 70%);
+}
+.lc-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 2.5rem; font-weight: 900;
+  color: var(--green);
+  text-shadow: 0 0 30px rgba(0,255,136,.5);
+  margin-bottom: .5rem; text-align: center;
+}
+.lc-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .85rem; color: var(--text2);
+  letter-spacing: .15em; margin-bottom: 2.5rem; text-align: center;
+}
+.lc-stats {
+  display: flex; gap: 2rem; margin-bottom: 2.5rem;
+  flex-wrap: wrap; justify-content: center;
+}
+.lc-stat {
+  text-align: center;
+}
+.lc-stat-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 2.5rem; font-weight: 900; color: var(--green); line-height: 1;
+}
+.lc-stat-lbl {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .68rem; color: var(--text3);
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.lc-fact {
+  max-width: 500px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-left: 3px solid var(--amber);
+  border-radius: 6px;
+  padding: 1rem 1.5rem;
+  font-size: .88rem; color: var(--text2); line-height: 1.7;
+  margin-bottom: 2.5rem;
+  text-align: center;
+}
+.lc-fact strong { color: var(--amber); }
+.stars { font-size: 2rem; margin-bottom: 1.5rem; }
+
+/* FINAL SCREEN */
+#screen-final {
+  background: radial-gradient(ellipse 70% 70% at 50% 40%, rgba(0,255,136,.1) 0%, transparent 65%);
+}
+.final-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2rem, 6vw, 4rem); font-weight: 900;
+  color: var(--green); text-shadow: 0 0 50px rgba(0,255,136,.5);
+  margin-bottom: 1rem; text-align: center;
+}
+.final-score-big {
+  font-family: 'Orbitron', monospace;
+  font-size: 5rem; font-weight: 900;
+  color: var(--green); line-height: 1;
+  text-shadow: 0 0 40px rgba(0,255,136,.6);
+  margin-bottom: .3rem;
+}
+.final-rank {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1rem; letter-spacing: .2em;
+  color: var(--amber); margin-bottom: 2.5rem;
+}
+.final-breakdown {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem; width: 100%; max-width: 700px; margin-bottom: 2.5rem;
+}
+.fb-item {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 1rem; text-align: center;
+}
+.fb-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.6rem; font-weight: 700; color: var(--cyan); line-height: 1;
+}
+.fb-lbl {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .65rem; color: var(--text3); letter-spacing: .1em;
+  text-transform: uppercase; margin-top: .3rem;
+}
+.final-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+/* PARTICLES */
+.particle {
+  position: fixed; pointer-events: none; z-index: 200;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .8rem; color: var(--green);
+  animation: particle-up 1.2s ease-out forwards;
+}
+@keyframes particle-up {
+  0% { opacity: 1; transform: translateY(0) translateX(0); }
+  100% { opacity: 0; transform: translateY(-80px) translateX(var(--dx, 0px)); }
+}
+.particle.red { color: var(--red); }
+
+/* LEVEL PROGRESS BAR */
+.level-progress {
+  display: flex; gap: 6px; margin-bottom: 1.5rem;
+}
+.lp-dot {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: var(--border);
+}
+.lp-dot.done { background: var(--green); box-shadow: 0 0 6px rgba(0,255,136,.5); }
+.lp-dot.active { background: var(--cyan); animation: pulse-bar 1s infinite; }
+@keyframes pulse-bar { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .dnd-arena { grid-template-columns: 1fr; }
+  .match-arena { grid-template-columns: 1fr; }
+  .hud { gap: .8rem; padding: .7rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div class="screen active" id="screen-splash">
+  <div class="splash-logo">PC BUILDER<br>CHALLENGE</div>
+  <div class="splash-sub">TIC · Clasa a IX-a · Hardware & Software</div>
+  <p class="splash-desc">Testează-ți cunoștințele despre componentele unui calculator prin 5 tipuri de mini-jocuri. Asamblează, identifică, sortează și completează pentru a deveni un adevărat tehnician IT.</p>
+
+  <div class="splash-modes">
+    <div class="mode-card" onclick="startGame('classic')">
+      <span class="mode-icon">🔧</span>
+      <h3>Classic</h3>
+      <p>Parcurge toate cele 5 niveluri în ordine</p>
+      <div class="diff diff-easy">RECOMANDAT</div>
+    </div>
+    <div class="mode-card" onclick="startGame('speed')">
+      <span class="mode-icon">⚡</span>
+      <h3>Speed Run</h3>
+      <p>Aceleași niveluri, dar cu timer strict</p>
+      <div class="diff diff-med">MEDIU</div>
+    </div>
+    <div class="mode-card" onclick="startGame('hardcore')">
+      <span class="mode-icon">💀</span>
+      <h3>Hardcore</h3>
+      <p>O viată, fără indicii, timer agresiv</p>
+      <div class="diff diff-hard">DIFICIL</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HUD ══ -->
+<div class="hud" id="hud">
+  <div class="hud-brand">PC BUILDER</div>
+  <div class="hud-stat"><div class="val" id="hud-score">0</div><div class="lbl">Scor</div></div>
+  <div class="hud-stat"><div class="val amber" id="hud-time">—</div><div class="lbl">Timp</div></div>
+  <div class="hud-stat">
+    <div class="hud-lives" id="hud-lives">
+      <span class="hud-heart">💚</span>
+      <span class="hud-heart">💚</span>
+      <span class="hud-heart">💚</span>
+    </div>
+    <div class="lbl">Vieți</div>
+  </div>
+  <div class="hud-stat"><div class="val" id="hud-level">1/5</div><div class="lbl">Nivel</div></div>
+</div>
+<div class="hud-timer-bar" id="timer-bar">
+  <div class="hud-timer-fill" id="timer-fill" style="width:100%"></div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div class="screen" id="screen-game">
+  <div class="game-inner">
+    <div class="level-progress" id="level-progress"></div>
+    <div id="level-container"></div>
+  </div>
+</div>
+
+<!-- ══ LEVEL COMPLETE ══ -->
+<div class="screen" id="screen-level-complete">
+  <div class="stars" id="lc-stars">⭐⭐⭐</div>
+  <div class="lc-title">NIVEL COMPLETAT</div>
+  <div class="lc-sub" id="lc-sub">NIVEL 1 · ASAMBLARE</div>
+  <div class="lc-stats">
+    <div class="lc-stat"><div class="lc-stat-val" id="lc-pts">+0</div><div class="lc-stat-lbl">Puncte</div></div>
+    <div class="lc-stat"><div class="lc-stat-val" id="lc-acc">0%</div><div class="lc-stat-lbl">Acuratețe</div></div>
+    <div class="lc-stat"><div class="lc-stat-val" id="lc-time">0s</div><div class="lc-stat-lbl">Timp</div></div>
+  </div>
+  <div class="lc-fact" id="lc-fact"></div>
+  <button class="next-level-btn" onclick="nextLevel()"><span id="next-btn-text">NIVEL URMĂTOR →</span></button>
+</div>
+
+<!-- ══ FINAL ══ -->
+<div class="screen" id="screen-final">
+  <div class="final-title">MISIUNE ÎNDEPLINITĂ</div>
+  <div class="final-score-big" id="final-score">0</div>
+  <div class="final-rank" id="final-rank">RANG: STUDENT IT</div>
+  <div class="final-breakdown" id="final-breakdown"></div>
+  <div class="final-btns">
+    <button class="btn-start" onclick="showScreen('screen-splash')"><span>JOACĂ DIN NOU</span></button>
+    <button class="btn-start" style="color:var(--cyan);border-color:var(--cyan)" onclick="shareScore()"><span>PARTAJEAZĂ SCORUL</span></button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   GAME STATE
+═══════════════════════════════════════════ */
+let G = {
+  mode: 'classic',
+  level: 0,
+  score: 0,
+  lives: 3,
+  levelScores: [],
+  levelTimes: [],
+  levelAccs: [],
+  timer: null,
+  timerSec: 0,
+  timerMax: 60,
+  timerRunning: false,
+  levelStart: 0,
+  totalCorrect: 0,
+  totalWrong: 0,
+};
+
+const TIMERS = { classic: 0, speed: 45, hardcore: 30 };
+const LIVES_START = { classic: 3, speed: 3, hardcore: 1 };
+const SHOW_HINTS = { classic: true, speed: true, hardcore: false };
+
+/* ═══════════════════════════════════════════
+   LEVEL DEFINITIONS
+═══════════════════════════════════════════ */
+const LEVELS = [
+  {
+    id: 1,
+    type: 'dnd',
+    title: 'Asamblează PC-ul',
+    desc: 'Trage fiecare componentă în slotul corect din carcasă.',
+    fact: '<strong>Știai că?</strong> Placa de bază se montează prima, iar procesorul (CPU) necesită pastă termică între el și sistemul de răcire pentru a transfera căldura eficient.',
+    parts: [
+      { id:'mb', name:'Placă de bază', color:'#D4537E', slotHint:'Fundația PC-ului — conectează totul' },
+      { id:'cpu', name:'Procesor (CPU)', color:'#D85A30', slotHint:'Creierul calculatorului' },
+      { id:'cool', name:'Sistem de răcire', color:'#888780', slotHint:'Răcește procesorul' },
+      { id:'ram', name:'Memorie RAM 16GB', color:'#378ADD', slotHint:'Memorie de lucru temporară' },
+      { id:'gpu', name:'Placă video GPU', color:'#7F77DD', slotHint:'Procesează grafica' },
+      { id:'ssd', name:'SSD NVMe 512GB', color:'#1D9E75', slotHint:'Stocare rapidă permanentă' },
+      { id:'psu', name:'Sursă alimentare', color:'#BA7517', slotHint:'Alimentează toate componentele' },
+    ],
+    order: ['mb','cpu','cool','ram','gpu','ssd','psu'],
+  },
+  {
+    id: 2,
+    type: 'mcq',
+    title: 'Cunoștințe Hardware',
+    desc: 'Răspunde la 8 întrebări despre componentele unui calculator.',
+    fact: '<strong>Știai că?</strong> Un SSD NVMe modern poate atinge viteze de până la 7.000 MB/s, de peste 70 de ori mai rapid decât un HDD tradițional care are în medie 100 MB/s.',
+    questions: [
+      { q:'Ce componentă a CPU-ului execută operații matematice și logice?', opts:['UCC (Unitatea de Comandă)','UAL (Unitatea Aritmetică-Logică)','Regiștri','Memoria Cache L1'], c:1, ex:'UAL = Unitatea Aritmetică și Logică. Este componenta care efectuează calculele efective: adunare, scădere, comparații logice (AND, OR, NOT). UCC coordonează procesul, dar nu calculează.' },
+      { q:'Ce înseamnă că memoria RAM este "volatilă"?', opts:['Consumă mult curent','Datele se pierd când curentul e oprit','Viteza variază în timp','Nu poate fi accesată rapid'], c:1, ex:'Volatil = datele dispar fără curent. De aceea trebuie să salvezi fișierele pe disc (HDD/SSD) — discul este NON-volatil și păstrează datele și fără curent.' },
+      { q:'Care este viteza tipică de citire a unui SSD NVMe față de un HDD?', opts:['De 2× mai rapid','De 5× mai rapid','De 10-70× mai rapid','Sunt similare ca viteză'], c:2, ex:'SSD NVMe: 500–7000 MB/s. HDD clasic: 80–200 MB/s. Diferența este enormă și se simte mai ales la pornirea sistemului de operare și la lansarea aplicațiilor.' },
+      { q:'Ce rol are memoria Cache în CPU?', opts:['Stochează datele utilizatorului permanent','Accelerează accesul la datele frecvent utilizate','Înlocuiește RAM-ul în situații de urgență','Controlează viteza ventilatoarelor'], c:1, ex:'Cache = memorie tampon ultra-rapidă integrată în CPU. Stochează datele și instrucțiunile folosite des pentru a evita accesul mai lent la RAM. Există 3 niveluri: L1 (cel mai rapid, cel mai mic), L2, L3.' },
+      { q:'Ce este TDP-ul unei componente hardware?', opts:['Viteza de transfer a datelor','Temperatura maximă de funcționare','Energia termică ce trebuie disipată','Numărul de tranzistori pe chip'], c:2, ex:'TDP = Thermal Design Power. Reprezintă cantitatea de căldură generată de o componentă pe care sistemul de răcire trebuie să o disipeze. Un CPU cu TDP 65W necesită un cooler de cel puțin 65W.' },
+      { q:'Care componentă conectează fizic toate celelalte componente ale PC-ului?', opts:['CPU (procesorul)','GPU (placa video)','Placa de bază (motherboard)','Sursa de alimentare'], c:2, ex:'Placa de bază = fundația PC-ului. Toate componentele (CPU, RAM, GPU, SSD) se montează pe placă sau se conectează la ea prin sloturi (PCIe, DIMM) și conectori. Conține BIOS/UEFI și chipset.' },
+      { q:'Ce furnizează sursa de alimentare (PSU) unui calculator?', opts:['Semnale de comandă pentru periferice','Curent continuu la tensiunile necesare componentelor','Conectivitate de rețea','Răcire prin aer comprimat'], c:1, ex:'PSU convertește curentul alternativ (AC, 220V din priză) în curent continuu (DC) la tensiunile necesare: 12V (CPU, GPU, ventilatoare), 5V (USB, stocare), 3.3V (RAM, cipuri). Se alege în funcție de consumul total.' },
+      { q:'Ce parametru al procesorului indică câte sarcini poate executa simultan?', opts:['Frecvența (GHz)','Dimensiunea cache-ului','Numărul de nuclee (cores)','TDP-ul'], c:2, ex:'Numărul de nuclee = procesoare independente pe același chip. 4 nuclee = poate rula 4 sarcini simultan (de ex. browserul, muzica, antivirusul și un joc). Mai multe nuclee = mai bun la multitasking.' },
+    ]
+  },
+  {
+    id: 3,
+    type: 'match',
+    title: 'Asociază Componentele',
+    desc: 'Conectează fiecare componentă cu descrierea sa corectă.',
+    fact: '<strong>Știai că?</strong> Prima memorie RAM comercială, din 1968, oferea 256 bytes de stocare și costa câteva sute de dolari. Astăzi, 16GB DDR5 costă sub 50€.',
+    pairs: [
+      { term:'CPU', def:'Execută instrucțiunile programelor — creierul calculatorului' },
+      { term:'RAM', def:'Memorie temporară și volatilă pentru programele active' },
+      { term:'SSD', def:'Stocare non-volatilă rapidă, fără piese mecanice mobile' },
+      { term:'GPU', def:'Procesor specializat pentru redarea graficii și imaginilor' },
+      { term:'BIOS/UEFI', def:'Firmware stocat în ROM care pornește sistemul la inițializare' },
+      { term:'Cache L1', def:'Memorie ultra-rapidă integrată direct în procesor' },
+      { term:'PSU', def:'Convertește curent alternativ în curent continuu pentru componente' },
+      { term:'Heatsink', def:'Radiator metalic care disipează căldura procesorului' },
+    ]
+  },
+  {
+    id: 4,
+    type: 'sort',
+    title: 'Ierarhia Memoriei',
+    desc: 'Ordonează tipurile de memorie de la CEL MAI RAPID la CEL MAI LENT.',
+    fact: '<strong>Știai că?</strong> Ierarhia memoriei este un compromis între viteză și cost. Registrii CPU sunt de milioane de ori mai rapizi decât un HDD, dar au capacitate de câțiva bytes față de terabytes.',
+    items: [
+      { id:'reg', text:'Regiștri CPU', correct:0 },
+      { id:'l1', text:'Cache L1 (integrat în CPU)', correct:1 },
+      { id:'l2', text:'Cache L2 (pe chip)', correct:2 },
+      { id:'l3', text:'Cache L3 (shared)', correct:3 },
+      { id:'ram', text:'Memorie RAM (DDR5)', correct:4 },
+      { id:'ssd', text:'SSD NVMe', correct:5 },
+      { id:'hdd', text:'HDD (hard disk mecanic)', correct:6 },
+    ],
+    instruction: 'ORDONARE: De la CEL MAI RAPID (sus) la CEL MAI LENT (jos) — trage elementele pentru a le rearanja.'
+  },
+  {
+    id: 5,
+    type: 'fill',
+    title: 'Completează Definițiile',
+    desc: 'Completează spațiile goale cu termenul corect din bancă.',
+    fact: '<strong>Știai că?</strong> Primul hard disk, IBM 350 din 1956, cântărea 1 tonă, ocupa spațiul unui frigider și stoca 3.75 MB de date. Astăzi, un SSD de 2TB cântărește mai puțin de 10 grame.',
+    sentences: [
+      {
+        parts: ['Unitatea ', null, ' execută operații matematice și logice în cadrul procesorului.'],
+        blanks: ['UAL'],
+        bank: ['UAL','UCC','ROM','RAM','BIOS'],
+      },
+      {
+        parts: ['Memoria ', null, ' este volatilă și stochează temporar datele programelor active.'],
+        blanks: ['RAM'],
+        bank: ['HDD','RAM','ROM','SSD','cache'],
+      },
+      {
+        parts: ['Un SSD este mai rapid decât un HDD deoarece nu are piese ', null, '.'],
+        blanks: ['mecanice'],
+        bank: ['mecanice','electrice','optice','magnetice','termice'],
+      },
+      {
+        parts: ['Sistemul ', null, ' este primul software care rulează la pornirea calculatorului și inițializează hardware-ul.'],
+        blanks: ['BIOS'],
+        bank: ['Windows','BIOS','Linux','RAM','GPU'],
+      },
+      {
+        parts: ['Numărul de ', null, ' ale unui procesor determină câte sarcini poate executa simultan.'],
+        blanks: ['nuclee'],
+        bank: ['nuclee','tranzistori','regiștri','sloturi','wați'],
+      },
+    ]
+  }
+];
+
+const LEVEL_FACTS_EXTRA = [
+  'Primul tranzistor a fost inventat în 1947. Procesoarele moderne conțin peste 10 miliarde de tranzistori pe un chip de câțiva centimetri pătrați.',
+  'NTFS (sistemul de fișiere Windows) suportă fișiere de până la 16 TB, față de FAT32 care e limitat la 4 GB per fișier.',
+  'RAM înseamnă Random Access Memory — orice locație poate fi accesată direct, fără a parcurge datele în ordine secvențială.',
+];
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame(mode) {
+  G.mode = mode;
+  G.level = 0;
+  G.score = 0;
+  G.lives = LIVES_START[mode];
+  G.levelScores = [];
+  G.levelTimes = [];
+  G.levelAccs = [];
+  G.totalCorrect = 0;
+  G.totalWrong = 0;
+  updateHUD();
+  document.getElementById('hud').classList.add('visible');
+  loadLevel(0);
+  showScreen('screen-game');
+}
+
+function loadLevel(idx) {
+  G.level = idx;
+  G.levelStart = Date.now();
+  const lv = LEVELS[idx];
+  updateHUD();
+  renderLevelProgress();
+  renderLevel(lv);
+  if (G.mode !== 'classic') startTimer(lv);
+}
+
+function nextLevel() {
+  if (G.level + 1 >= LEVELS.length) {
+    showFinal();
+  } else {
+    showScreen('screen-game');
+    loadLevel(G.level + 1);
+  }
+}
+
+function showLevelComplete(pts, acc, timeTaken, stars) {
+  stopTimer();
+  const lv = LEVELS[G.level];
+  G.levelScores.push(pts);
+  G.levelTimes.push(timeTaken);
+  G.levelAccs.push(acc);
+  document.getElementById('lc-sub').textContent = `NIVEL ${lv.id} · ${lv.title.toUpperCase()}`;
+  document.getElementById('lc-pts').textContent = '+' + pts;
+  document.getElementById('lc-acc').textContent = acc + '%';
+  document.getElementById('lc-time').textContent = timeTaken + 's';
+  document.getElementById('lc-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('lc-fact').innerHTML = lv.fact;
+  const nextBtn = document.getElementById('next-btn-text');
+  nextBtn.textContent = G.level + 1 >= LEVELS.length ? 'FINALIZEAZĂ →' : 'NIVEL URMĂTOR →';
+  showScreen('screen-level-complete');
+}
+
+function showFinal() {
+  document.getElementById('hud').classList.remove('visible');
+  document.getElementById('timer-bar').classList.remove('visible');
+  const total = G.score;
+  document.getElementById('final-score').textContent = total;
+  const ranks = [[0,'NOVICE IT'],[500,'STUDENT IT'],[1000,'TECHNICIAN'],[1500,'ENGINEER'],[2000,'MASTER PC'],[2500,'LEGEND']];
+  const rank = [...ranks].reverse().find(r => total >= r[0]);
+  document.getElementById('final-rank').textContent = 'RANG: ' + rank[1];
+  const bd = document.getElementById('final-breakdown');
+  bd.innerHTML = LEVELS.map((lv, i) => `
+    <div class="fb-item">
+      <div class="fb-val">${G.levelScores[i] || 0}</div>
+      <div class="fb-lbl">Nivel ${i+1}</div>
+    </div>`).join('') +
+    `<div class="fb-item"><div class="fb-val">${G.totalCorrect}</div><div class="fb-lbl">Corecte</div></div>` +
+    `<div class="fb-item"><div class="fb-val">${G.totalWrong}</div><div class="fb-lbl">Greșite</div></div>`;
+  showScreen('screen-final');
+}
+
+/* ═══════════════════════════════════════════
+   HUD & TIMER
+═══════════════════════════════════════════ */
+function updateHUD() {
+  document.getElementById('hud-score').textContent = G.score;
+  document.getElementById('hud-level').textContent = (G.level + 1) + '/' + LEVELS.length;
+  const hearts = document.querySelectorAll('.hud-heart');
+  hearts.forEach((h, i) => h.classList.toggle('lost', i >= G.lives));
+}
+
+function startTimer(lv) {
+  stopTimer();
+  const max = TIMERS[G.mode];
+  if (!max) return;
+  G.timerMax = max;
+  G.timerSec = max;
+  document.getElementById('timer-bar').classList.add('visible');
+  updateTimerBar();
+  G.timerRunning = true;
+  G.timer = setInterval(() => {
+    G.timerSec--;
+    updateTimerBar();
+    document.getElementById('hud-time').textContent = G.timerSec + 's';
+    if (G.timerSec <= 10) document.getElementById('hud-time').classList.add('red');
+    else document.getElementById('hud-time').classList.remove('red');
+    if (G.timerSec <= 0) {
+      stopTimer();
+      loseLife();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (G.timer) clearInterval(G.timer);
+  G.timerRunning = false;
+  document.getElementById('timer-bar').classList.remove('visible');
+  document.getElementById('hud-time').textContent = '—';
+  document.getElementById('hud-time').classList.remove('red');
+}
+
+function updateTimerBar() {
+  const pct = (G.timerSec / G.timerMax) * 100;
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 50 ? 'var(--green)' : pct > 25 ? 'var(--amber)' : 'var(--red)';
+  fill.style.boxShadow = `0 0 8px ${pct > 50 ? 'var(--green)' : pct > 25 ? 'var(--amber)' : 'var(--red)'}`;
+}
+
+function loseLife() {
+  G.lives--;
+  updateHUD();
+  if (G.lives <= 0) {
+    gameOver();
+  } else {
+    showParticle('💔 VIAȚĂ PIERDUTĂ', true);
+    // Reload same level
+    setTimeout(() => loadLevel(G.level), 1500);
+  }
+}
+
+function gameOver() {
+  stopTimer();
+  // Fill remaining levels with 0
+  while (G.levelScores.length < LEVELS.length) G.levelScores.push(0);
+  showFinal();
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL PROGRESS
+═══════════════════════════════════════════ */
+function renderLevelProgress() {
+  const el = document.getElementById('level-progress');
+  el.innerHTML = LEVELS.map((_, i) => {
+    let cls = i < G.level ? 'done' : i === G.level ? 'active' : '';
+    return `<div class="lp-dot ${cls}"></div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL RENDERER
+═══════════════════════════════════════════ */
+function renderLevel(lv) {
+  const c = document.getElementById('level-container');
+  const hintMode = SHOW_HINTS[G.mode];
+  let html = `
+    <div class="level-header">
+      <span class="level-badge">NIVEL ${lv.id}/5</span>
+      <span class="level-title">${lv.title}</span>
+      <span class="level-desc">${lv.desc}</span>
+    </div>`;
+  if (lv.type === 'dnd') html += renderDND(lv, hintMode);
+  else if (lv.type === 'mcq') html += renderMCQ(lv);
+  else if (lv.type === 'match') html += renderMatch(lv);
+  else if (lv.type === 'sort') html += renderSort(lv);
+  else if (lv.type === 'fill') html += renderFill(lv);
+  c.innerHTML = html;
+  if (lv.type === 'dnd') initDND(lv);
+  else if (lv.type === 'match') initMatch(lv);
+  else if (lv.type === 'sort') initSort(lv);
+  else if (lv.type === 'mcq') initMCQ(lv);
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL 1: DRAG & DROP
+═══════════════════════════════════════════ */
+function renderDND(lv, hints) {
+  const shuffled = [...lv.parts].sort(() => Math.random() - .5);
+  return `
+    <div class="dnd-arena">
+      <div class="dnd-pool">
+        <h4>Componente disponibile</h4>
+        <div class="parts-list" id="dnd-parts">
+          ${shuffled.map(p => `
+            <div class="part-item" id="dpart-${p.id}" draggable="true" data-id="${p.id}">
+              <div class="part-dot" style="background:${p.color}"></div>
+              ${p.name}
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="dnd-pool">
+        <h4>Carcasă PC — Sloturi</h4>
+        <div class="slots-list" id="dnd-slots">
+          ${lv.order.map((id, i) => {
+            const p = lv.parts.find(x => x.id === id);
+            return `
+              <div class="slot-item" id="dslot-${id}" data-accept="${id}">
+                <span class="slot-tag">SLOT ${i+1}</span>
+                <span class="slot-hint">${hints ? p.slotHint : '???'}</span>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="info-panel" id="dnd-info">Trage componentele din stânga și plasează-le în slotul corect. ${hints ? 'Fiecare slot afișează un indiciu.' : 'Fără indicii în modul actual.'}</div>
+    <div class="game-feedback" id="dnd-fb"></div>`;
+}
+
+function initDND(lv) {
+  let dragged = null, dndOk = 0, dndBad = 0;
+  const total = lv.parts.length;
+
+  document.querySelectorAll('.part-item').forEach(p => {
+    p.addEventListener('dragstart', () => {
+      dragged = p;
+      setTimeout(() => p.classList.add('dragging'), 0);
+      const pd = lv.parts.find(x => x.id === p.dataset.id);
+      showDNDInfo(pd ? getComponentInfo(pd.id) : '');
+    });
+    p.addEventListener('dragend', () => p.classList.remove('dragging'));
+  });
+
+  document.querySelectorAll('.slot-item').forEach(slot => {
+    slot.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (!slot.classList.contains('correct')) slot.classList.add('over');
+    });
+    slot.addEventListener('dragleave', () => slot.classList.remove('over'));
+    slot.addEventListener('drop', e => {
+      e.preventDefault();
+      slot.classList.remove('over');
+      if (!dragged || slot.classList.contains('correct')) return;
+      const accept = slot.dataset.accept;
+      const partId = dragged.dataset.id;
+      if (partId === accept) {
+        slot.classList.add('correct');
+        const pd = lv.parts.find(x => x.id === partId);
+        slot.innerHTML = `<span class="slot-tag" style="background:rgba(0,255,136,.15);color:var(--green);border-color:rgba(0,255,136,.4)">✓</span><span class="placed-name" style="color:var(--green);font-weight:700">${pd.name}</span>`;
+        dragged.classList.add('done');
+        dndOk++;
+        G.totalCorrect++;
+        addScore(50);
+        showParticle('+50', false);
+        showFeedback('dnd-fb', true, getComponentInfo(partId));
+        if (dndOk === total) {
+          setTimeout(() => {
+            const timeTaken = Math.round((Date.now() - G.levelStart) / 1000);
+            const acc = Math.round(dndOk / (dndOk + dndBad) * 100);
+            const bonus = Math.max(0, (90 - timeTaken) * 2);
+            addScore(bonus);
+            const stars = acc === 100 ? 3 : acc >= 70 ? 2 : 1;
+            showLevelComplete(50 * total + bonus, acc, timeTaken, stars);
+          }, 800);
+        }
+      } else {
+        dndBad++;
+        G.totalWrong++;
+        slot.classList.add('shake');
+        setTimeout(() => slot.classList.remove('shake'), 400);
+        addScore(-10);
+        showParticle('-10', true);
+        const pd = lv.parts.find(x => x.id === partId);
+        showFeedback('dnd-fb', false, `<strong>${pd.name}</strong> nu merge în acest slot. Citește indiciul și încearcă alt slot.`);
+      }
+      dragged = null;
+    });
+  });
+}
+
+function getComponentInfo(id) {
+  const INFO = {
+    cpu: '⚡ <strong>CPU</strong> = creierul calculatorului. Componente: UAL (calcule), UCC (coordonare), Regiștri (memorie internă), Cache (buffer rapid). Parametri cheie: frecvență GHz, nuclee, cache.',
+    ram: '💾 <strong>RAM</strong> = memorie de lucru temporară și <em>volatilă</em>. Stochează datele programelor în rulare. La oprirea curentului, datele dispar. Tipuri moderne: DDR4, DDR5.',
+    ssd: '📀 <strong>SSD</strong> = stocare non-volatilă rapidă, fără piese mecanice. NVMe via PCIe atinge 7000 MB/s. Ideal pentru sistemul de operare și aplicații.',
+    gpu: '🎮 <strong>GPU</strong> = procesor specializat grafică. Procesează mii de operații simple în paralel. Esențial pentru jocuri, editare video, IA.',
+    psu: '🔌 <strong>PSU</strong> = convertește AC 220V → DC 12V/5V/3.3V pentru componente. Se alege după consumul total al sistemului.',
+    mb: '🖥️ <strong>Placa de bază</strong> = conectează toate componentele. Conține BIOS/UEFI, sloturi PCIe, DIMM, USB, chipset.',
+    cool: '❄️ <strong>Răcire CPU</strong> = disipează căldura procesorului. TDP = căldura ce trebuie disipată. Tipuri: aer (heatsink+fan), lichid (AIO).',
+  };
+  return INFO[id] || '';
+}
+
+function showDNDInfo(text) {
+  const el = document.getElementById('dnd-info');
+  if (el && text) el.innerHTML = text;
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL 2: MCQ
+═══════════════════════════════════════════ */
+let mcqState = {};
+
+function renderMCQ(lv) {
+  return `<div class="mcq-card" id="mcq-wrap"></div>`;
+}
+
+function initMCQ(lv) {
+  mcqState = { idx: 0, ok: 0, bad: 0, answered: false, qs: [...lv.questions].sort(() => Math.random() - .5) };
+  renderMCQQ();
+}
+
+function renderMCQQ() {
+  const s = mcqState;
+  const q = s.qs[s.idx];
+  const wrap = document.getElementById('mcq-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = `
+    <div class="mcq-progress">ÎNTREBAREA ${s.idx+1} / ${s.qs.length} · ${s.ok} CORECTE · ${s.bad} GREȘITE</div>
+    <div class="mcq-q">${q.q}</div>
+    <div class="mcq-opts">
+      ${q.opts.map((o, i) => `
+        <button class="mcq-opt" id="mopt-${i}" onclick="pickMCQ(${i})">
+          <span class="opt-key">${['A','B','C','D'][i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="mcq-feedback" id="mcq-fb"></div>
+    <button class="mcq-next" id="mcq-next" onclick="nextMCQ()">
+      ${s.idx + 1 < s.qs.length ? 'URMĂTOAREA ÎNTREBARE →' : 'FINALIZEAZĂ NIVELUL →'}
+    </button>`;
+  mcqState.answered = false;
+}
+
+function pickMCQ(idx) {
+  if (mcqState.answered) return;
+  mcqState.answered = true;
+  const q = mcqState.qs[mcqState.idx];
+  const opts = document.querySelectorAll('.mcq-opt');
+  opts.forEach(o => o.setAttribute('disabled', true));
+  const fb = document.getElementById('mcq-fb');
+  const next = document.getElementById('mcq-next');
+  if (idx === q.c) {
+    opts[idx].classList.add('correct');
+    fb.innerHTML = '✓ ' + q.ex;
+    fb.className = 'mcq-feedback show good';
+    mcqState.ok++;
+    G.totalCorrect++;
+    addScore(80);
+    showParticle('+80', false);
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.c].classList.add('correct');
+    fb.innerHTML = '✗ Răspuns greșit. ' + q.ex;
+    fb.className = 'mcq-feedback show bad';
+    mcqState.bad++;
+    G.totalWrong++;
+    addScore(-15);
+    showParticle('-15', true);
+  }
+  next.classList.add('show');
+}
+
+function nextMCQ() {
+  mcqState.idx++;
+  if (mcqState.idx >= mcqState.qs.length) {
+    const ok = mcqState.ok, tot = mcqState.qs.length;
+    const acc = Math.round(ok / tot * 100);
+    const timeTaken = Math.round((Date.now() - G.levelStart) / 1000);
+    const stars = acc >= 90 ? 3 : acc >= 60 ? 2 : 1;
+    showLevelComplete(ok * 80, acc, timeTaken, stars);
+  } else {
+    renderMCQQ();
+  }
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL 3: MATCH
+═══════════════════════════════════════════ */
+let matchState = {};
+
+function renderMatch(lv) {
+  const shuffledDefs = [...lv.pairs].sort(() => Math.random() - .5).map(p => p.def);
+  return `
+    <div class="match-arena">
+      <div class="match-col">
+        <h4>Termeni</h4>
+        <div class="match-items" id="match-terms">
+          ${lv.pairs.map((p, i) => `
+            <div class="match-item" id="mterm-${i}" data-idx="${i}" onclick="selectMatchItem('term', ${i})">
+              <span class="match-num">${String(i+1).padStart(2,'0')}</span>${p.term}
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="match-col">
+        <h4>Definiții</h4>
+        <div class="match-items" id="match-defs">
+          ${shuffledDefs.map((d, i) => `
+            <div class="match-item" id="mdef-${i}" data-def="${d}" onclick="selectMatchItem('def', ${i})">
+              <span class="match-num">${String.fromCharCode(65+i)}</span>${d}
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="info-panel" id="match-info">Selectează un termen din stânga, apoi definiția corespunzătoare din dreapta.</div>
+    <div class="game-feedback" id="match-fb"></div>`;
+}
+
+function initMatch(lv) {
+  matchState = { selectedTerm: null, selectedDef: null, ok: 0, bad: 0, pairs: lv.pairs };
+}
+
+function selectMatchItem(type, idx) {
+  const el = document.getElementById(type === 'term' ? `mterm-${idx}` : `mdef-${idx}`);
+  if (el.classList.contains('matched')) return;
+
+  if (type === 'term') {
+    document.querySelectorAll('#match-terms .match-item').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    matchState.selectedTerm = idx;
+  } else {
+    document.querySelectorAll('#match-defs .match-item').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    matchState.selectedDef = idx;
+  }
+
+  if (matchState.selectedTerm !== null && matchState.selectedDef !== null) {
+    checkMatch();
+  }
+}
+
+function checkMatch() {
+  const tIdx = matchState.selectedTerm;
+  const dEl = document.getElementById(`mdef-${matchState.selectedDef}`);
+  const tEl = document.getElementById(`mterm-${tIdx}`);
+  const correctDef = matchState.pairs[tIdx].def;
+  const chosenDef = dEl.dataset.def;
+  const fb = document.getElementById('match-fb');
+
+  if (chosenDef === correctDef) {
+    tEl.classList.remove('selected'); tEl.classList.add('matched');
+    dEl.classList.remove('selected'); dEl.classList.add('matched');
+    matchState.ok++;
+    G.totalCorrect++;
+    addScore(60);
+    showParticle('+60', false);
+    fb.innerHTML = `✓ Corect! <strong>${matchState.pairs[tIdx].term}</strong> → ${correctDef}`;
+    fb.className = 'game-feedback show good';
+    if (matchState.ok === matchState.pairs.length) {
+      setTimeout(() => {
+        const acc = Math.round(matchState.ok / (matchState.ok + matchState.bad) * 100);
+        const timeTaken = Math.round((Date.now() - G.levelStart) / 1000);
+        const stars = matchState.bad === 0 ? 3 : matchState.bad <= 2 ? 2 : 1;
+        showLevelComplete(matchState.ok * 60, acc, timeTaken, stars);
+      }, 700);
+    }
+  } else {
+    tEl.classList.remove('selected');
+    dEl.classList.remove('selected');
+    dEl.classList.add('wrong-match');
+    setTimeout(() => dEl.classList.remove('wrong-match'), 400);
+    matchState.bad++;
+    G.totalWrong++;
+    addScore(-10);
+    showParticle('-10', true);
+    fb.innerHTML = `✗ Greșit. Termenul <strong>${matchState.pairs[tIdx].term}</strong> nu se potrivește cu acea definiție. Încearcă din nou.`;
+    fb.className = 'game-feedback show bad';
+  }
+  matchState.selectedTerm = null;
+  matchState.selectedDef = null;
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL 4: SORT
+═══════════════════════════════════════════ */
+let sortState = {};
+
+function renderSort(lv) {
+  const shuffled = [...lv.items].sort(() => Math.random() - .5);
+  return `
+    <div class="sort-arena">
+      <div class="info-panel">${lv.instruction}</div>
+      <div class="sort-items" id="sort-list">
+        ${shuffled.map((item, i) => `
+          <div class="sort-item" id="sitem-${item.id}" draggable="true" data-id="${item.id}">
+            <span class="drag-handle">⠿</span>
+            <span class="item-num">${i+1}</span>
+            ${item.text}
+          </div>`).join('')}
+      </div>
+      <div class="game-feedback" id="sort-fb"></div>
+      <button class="check-sort" onclick="checkSort()">VERIFICĂ ORDINEA ✓</button>
+    </div>`;
+}
+
+function initSort(lv) {
+  sortState = { items: lv.items, dragged: null };
+  let dragSrc = null;
+
+  document.querySelectorAll('.sort-item').forEach(item => {
+    item.addEventListener('dragstart', () => {
+      dragSrc = item;
+      setTimeout(() => item.classList.add('dragging'), 0);
+    });
+    item.addEventListener('dragend', () => {
+      item.classList.remove('dragging');
+      dragSrc = null;
+      renumberSortItems();
+    });
+    item.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (!dragSrc || dragSrc === item) return;
+      const list = document.getElementById('sort-list');
+      const items = [...list.querySelectorAll('.sort-item:not(.dragging)')];
+      const closest = items.find(el => {
+        const box = el.getBoundingClientRect();
+        return e.clientY < box.top + box.height / 2;
+      });
+      if (closest) list.insertBefore(dragSrc, closest);
+      else list.appendChild(dragSrc);
+    });
+  });
+}
+
+function renumberSortItems() {
+  document.querySelectorAll('.sort-item').forEach((item, i) => {
+    item.querySelector('.item-num').textContent = i + 1;
+  });
+}
+
+function checkSort() {
+  const list = document.getElementById('sort-list');
+  const current = [...list.querySelectorAll('.sort-item')].map(el => el.dataset.id);
+  const correct = sortState.items.sort((a,b) => a.correct - b.correct).map(i => i.id);
+  let matches = 0;
+  current.forEach((id, i) => {
+    const el = document.getElementById('sitem-' + id);
+    if (id === correct[i]) { el.classList.add('correct-pos'); matches++; }
+    else el.classList.remove('correct-pos');
+  });
+  const acc = Math.round(matches / correct.length * 100);
+  const fb = document.getElementById('sort-fb');
+  G.totalCorrect += matches;
+  G.totalWrong += (correct.length - matches);
+  addScore(matches * 40);
+  if (matches === correct.length) {
+    fb.innerHTML = '✓ Perfect! Ai ordonat corect ierarhia memoriei de la cel mai rapid la cel mai lent!';
+    fb.className = 'game-feedback show good';
+    showParticle('+' + matches*40, false);
+    const timeTaken = Math.round((Date.now() - G.levelStart) / 1000);
+    setTimeout(() => showLevelComplete(matches * 40, 100, timeTaken, 3), 800);
+  } else {
+    fb.innerHTML = `✗ ${matches} din ${correct.length} poziții corecte (${acc}%). Ordinea corectă: Regiștri → Cache L1 → L2 → L3 → RAM → SSD → HDD`;
+    fb.className = 'game-feedback show bad';
+    showParticle('-' + (correct.length-matches)*10, true);
+    addScore(-(correct.length - matches) * 10);
+    setTimeout(() => {
+      const timeTaken = Math.round((Date.now() - G.levelStart) / 1000);
+      const stars = acc >= 90 ? 3 : acc >= 50 ? 2 : 1;
+      showLevelComplete(matches * 40, acc, timeTaken, stars);
+    }, 2500);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL 5: FILL IN BLANKS
+═══════════════════════════════════════════ */
+function renderFill(lv) {
+  return `
+    <div class="fill-card">
+      ${lv.sentences.map((s, si) => {
+        let html = `<div style="margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--text3);letter-spacing:.1em;margin-bottom:.6rem">FRAZA ${si+1}</div>
+          <div class="fill-sentence">`;
+        let bi = 0;
+        s.parts.forEach(part => {
+          if (part === null) {
+            html += `<input class="blank-input" id="fill-${si}-${bi}" type="text" placeholder="___" autocomplete="off" spellcheck="false">`;
+            bi++;
+          } else {
+            html += part;
+          }
+        });
+        html += `</div>
+          <div class="fill-bank">
+            ${s.bank.map((w, wi) => `<span class="fill-word" id="fw-${si}-${wi}" data-word="${w}" onclick="clickFillWord(${si},${wi})">${w}</span>`).join('')}
+          </div>
+        </div>`;
+        return html;
+      }).join('')}
+      <div class="game-feedback" id="fill-fb"></div>
+      <button class="check-fill" onclick="checkFill()">VERIFICĂ RĂSPUNSURILE ✓</button>
+    </div>`;
+}
+
+function clickFillWord(si, wi) {
+  const word = document.getElementById(`fw-${si}-${wi}`).dataset.word;
+  const inputs = document.querySelectorAll(`[id^="fill-${si}-"]`);
+  for (const inp of inputs) {
+    if (!inp.value) { inp.value = word; document.getElementById(`fw-${si}-${wi}`).classList.add('used'); break; }
+  }
+}
+
+function checkFill() {
+  const lv = LEVELS[G.level];
+  let ok = 0, bad = 0;
+  lv.sentences.forEach((s, si) => {
+    s.blanks.forEach((correct, bi) => {
+      const inp = document.getElementById(`fill-${si}-${bi}`);
+      if (!inp) return;
+      const val = inp.value.trim().toLowerCase();
+      if (val === correct.toLowerCase()) {
+        inp.classList.add('correct-fill'); inp.classList.remove('wrong-fill');
+        ok++;
+        G.totalCorrect++;
+      } else {
+        inp.classList.add('wrong-fill'); inp.classList.remove('correct-fill');
+        if (!inp.value) inp.value = correct;
+        bad++;
+        G.totalWrong++;
+      }
+    });
+  });
+  const total = ok + bad;
+  const acc = Math.round(ok / total * 100);
+  const pts = ok * 70;
+  addScore(pts - bad * 15);
+  const fb = document.getElementById('fill-fb');
+  if (bad === 0) {
+    fb.innerHTML = `✓ Perfect! Toate ${ok} răspunsuri corecte!`;
+    fb.className = 'game-feedback show good';
+    showParticle('+' + pts, false);
+  } else {
+    fb.innerHTML = `${ok} din ${total} corecte (${acc}%). Răspunsurile corecte sunt afișate în câmpuri.`;
+    fb.className = 'game-feedback show bad';
+  }
+  const timeTaken = Math.round((Date.now() - G.levelStart) / 1000);
+  const stars = acc >= 100 ? 3 : acc >= 60 ? 2 : 1;
+  setTimeout(() => showLevelComplete(pts, acc, timeTaken, stars), 1500);
+}
+
+/* ═══════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════ */
+function addScore(pts) {
+  G.score = Math.max(0, G.score + pts);
+  updateHUD();
+  const el = document.getElementById('hud-score');
+  el.style.transform = 'scale(1.3)';
+  el.style.color = pts > 0 ? 'var(--green)' : 'var(--red)';
+  setTimeout(() => { el.style.transform = ''; el.style.color = ''; }, 300);
+}
+
+function showFeedback(id, good, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = (good ? '✓ ' : '✗ ') + text;
+  el.className = 'game-feedback show ' + (good ? 'good' : 'bad');
+}
+
+function showParticle(text, isRed) {
+  const p = document.createElement('div');
+  p.className = 'particle' + (isRed ? ' red' : '');
+  p.textContent = text;
+  p.style.left = (Math.random() * 60 + 20) + '%';
+  p.style.top = (Math.random() * 40 + 30) + '%';
+  p.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 1300);
+}
+
+function shareScore() {
+  const text = `🖥️ PC Builder Challenge — TIC Clasa a IX-a\nScor: ${G.score} puncte\nRang: ${document.getElementById('final-rank').textContent}`;
+  if (navigator.share) {
+    navigator.share({ title: 'PC Builder Challenge', text });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('Scorul a fost copiat în clipboard!'));
+  }
+}
+</script>
+</body>
+</html>
